@@ -6,12 +6,13 @@ import { Telegraf, session } from "telegraf"
 import Branch from "../models/Branch.js"
 import RuntimeLock from "../models/RuntimeLock.js"
 import { addAvailabilityOverride } from "../services/availability.service.js"
-import { acquireRuntimeLock, renewRuntimeLock, releaseRuntimeLock } from "./core/runtimeLock.js"
 
 // core
 import { initialSession, setStep } from "./core/session.js"
 import { STEPS, BUTTONS } from "./core/constants.js"
-import { isAdmin } from "./core/guards.js"
+import { isAdmin, getAdminIds } from "./core/guards.js"
+import { acquireRuntimeLock, forceAcquireRuntimeLock, renewRuntimeLock, releaseRuntimeLock } from "./core/runtimeLock.js"
+import { isTelegramConflict, reclaimPolling, sleep, startWebhookWatchdog } from "./core/security.js"
 
 // flows
 import { startFlow } from "./flows/start.flow.js"
@@ -91,8 +92,11 @@ const denyAdminMessage = async (ctx) => {
 const bot = new Telegraf(process.env.TELEGRAM_BOT_TOKEN)
 
 let isStarted = false
+let startLoopActive = false
 let lockRenewTimer = null
+let webhookWatchTimer = null
 const BOT_LOCK_KEY = "telegram_polling"
+const deniedLogAt = new Map()
 
 // ================= SESSION =================
 
@@ -120,6 +124,20 @@ bot.use((ctx, next) => {
 
   userRateMap.set(id, now)
   return next()
+})
+
+bot.use(async (ctx, next) => {
+  if (isAdmin(ctx)) return next()
+
+  const id = ctx.from?.id
+  const now = Date.now()
+  const last = deniedLogAt.get(id) || 0
+  if (now - last > 60_000) {
+    deniedLogAt.set(id, now)
+    console.warn(
+      `[telegram-security] blocked non-admin id=${id ?? "-"} username=${ctx.from?.username || "-"}`
+    )
+  }
 })
 
 // ================= START =================
@@ -600,17 +618,22 @@ bot.on("text", async (ctx) => {
 
 bot.catch((err, ctx) => {
   console.error("BOT ERROR:", err)
-  return ctx.reply("⚠️ Произошла ошибка. Попробуйте снова.")
+  if (isTelegramConflict(err)) {
+    console.error("[telegram-security] 409 conflict during updates — another client stole polling")
+    stopBot()
+    setTimeout(() => {
+      void startBot()
+    }, 2000)
+    return
+  }
+  try {
+    return ctx.reply("⚠️ Произошла ошибка. Попробуйте снова.")
+  } catch {}
 })
 
 // ================= NOTIFICATIONS =================
 
-const ADMIN_IDS = (process.env.TELEGRAM_ADMIN_IDS || "")
-  .split(",")
-  .map((id) => id.trim())
-  .filter((id) => id.length > 0)
-  .map((id) => Number(id))
-  .filter((id) => Number.isFinite(id))
+const ADMIN_IDS = getAdminIds()
 
 export const notifyNewBooking = async (booking) => {
   let branchName = ""
@@ -646,71 +669,162 @@ export const notifyNewBooking = async (booking) => {
 
 // ================= START / STOP =================
 
+const notifyAdmins = async (text) => {
+  for (const id of ADMIN_IDS) {
+    try {
+      await bot.telegram.sendMessage(id, text)
+    } catch (e) {
+      console.error("Telegram send error:", e.message)
+    }
+  }
+}
+
+const clearBotTimers = () => {
+  if (lockRenewTimer) {
+    clearInterval(lockRenewTimer)
+    lockRenewTimer = null
+  }
+  if (webhookWatchTimer) {
+    clearInterval(webhookWatchTimer)
+    webhookWatchTimer = null
+  }
+}
+
 export const startBot = async () => {
-  if (isStarted) return
+  if (isStarted || startLoopActive) return
+  startLoopActive = true
 
   try {
-    await bot.telegram.deleteWebhook({ drop_pending_updates: true })
-  } catch {}
-
-  try {
-    const ttlSec = Number(process.env.BOT_LOCK_TTL_SEC || 55)
-    const lock = await acquireRuntimeLock({ key: BOT_LOCK_KEY, ttlSec })
-    if (!lock.acquired) {
-      try {
-        const holder = await RuntimeLock.findOne({ key: BOT_LOCK_KEY }).lean()
-        if (holder) {
-          const exp =
-            holder.expiresAt instanceof Date
-              ? holder.expiresAt.toISOString()
-              : holder.expiresAt
-          console.warn(
-            `Telegram bot lock busy: key=${BOT_LOCK_KEY} owner=${holder.ownerId} expiresAt=${exp}. Another replica or an old deploy may still be running. Skipping polling start.`
-          )
-        } else {
-          console.warn(
-            "Telegram bot lock not acquired (race or DB state). Skipping polling start."
-          )
-        }
-      } catch {
-        console.warn(
-          "Telegram bot lock is held by another instance. Skipping polling start."
-        )
-      }
-      return
+    const token = process.env.TELEGRAM_BOT_TOKEN || ""
+    if (!token) {
+      throw new Error("TELEGRAM_BOT_TOKEN is missing")
+    }
+    if (!ADMIN_IDS.length) {
+      throw new Error("TELEGRAM_ADMIN_IDS is empty — refusing to start an open bot")
     }
 
-    await bot.launch()
-    isStarted = true
-    console.log("✅ Bot started")
+    const ttlSec = Number(process.env.BOT_LOCK_TTL_SEC || 55)
+    const stealAfterMs = Number(process.env.BOT_LOCK_STEAL_AFTER_SEC || 90) * 1000
+    const waitStartedAt = Date.now()
 
-    const renewEveryMs = Math.max(10000, Math.floor((ttlSec * 1000) / 2))
-    lockRenewTimer = setInterval(async () => {
-      try {
-        const r = await renewRuntimeLock({ key: BOT_LOCK_KEY, ttlSec })
-        if (!r.ok) {
-          console.error("Lost Telegram bot lock. Stopping bot to avoid conflicts.")
-          stopBot()
+    while (!isStarted) {
+      await reclaimPolling(bot.telegram)
+
+      let lock = await acquireRuntimeLock({ key: BOT_LOCK_KEY, ttlSec })
+      if (!lock.acquired) {
+        let holder = null
+        try {
+          holder = await RuntimeLock.findOne({ key: BOT_LOCK_KEY }).lean()
+        } catch {}
+        const waited = Date.now() - waitStartedAt
+        if (waited >= stealAfterMs) {
+          console.warn(
+            `[telegram-security] stealing telegram_polling lock from owner=${holder?.ownerId || "unknown"}`
+          )
+          lock = await forceAcquireRuntimeLock({ key: BOT_LOCK_KEY, ttlSec })
+        } else {
+          console.warn(
+            `[telegram-security] lock busy owner=${holder?.ownerId || "unknown"} expiresAt=${
+              holder?.expiresAt || "-"
+            } — retrying`
+          )
+          await sleep(5000)
+          continue
         }
-      } catch (e) {
-        console.error("Telegram bot lock renew error:", e?.message || e)
       }
-    }, renewEveryMs)
+
+      try {
+        const launchPromise = bot.launch({
+          dropPendingUpdates: true,
+          allowedUpdates: ["message", "callback_query"],
+        })
+
+        const early = await Promise.race([
+          launchPromise.then(() => "stopped"),
+          sleep(1500).then(() => "running"),
+        ])
+
+        if (early === "stopped") {
+          console.warn("[telegram-security] polling stopped immediately — retrying")
+          await sleep(2000)
+          continue
+        }
+
+        launchPromise.catch(async (e) => {
+          console.error("❌ Bot launch error:", e.message)
+          isStarted = false
+          clearBotTimers()
+          try {
+            await releaseRuntimeLock({ key: BOT_LOCK_KEY })
+          } catch {}
+          if (isTelegramConflict(e)) {
+            console.error("[telegram-security] 409 after start — retrying")
+            await reclaimPolling(bot.telegram)
+            await sleep(3000)
+            void startBot()
+          }
+        })
+
+        isStarted = true
+        console.log("✅ Bot started")
+
+        const renewEveryMs = Math.max(10000, Math.floor((ttlSec * 1000) / 2))
+        lockRenewTimer = setInterval(async () => {
+          try {
+            const r = await renewRuntimeLock({ key: BOT_LOCK_KEY, ttlSec })
+            if (!r.ok) {
+              console.error("[telegram-security] lost bot lock — restarting polling")
+              stopBot()
+              setTimeout(() => {
+                void startBot()
+              }, 1000)
+            }
+          } catch (e) {
+            console.error("Telegram bot lock renew error:", e?.message || e)
+          }
+        }, renewEveryMs)
+
+        webhookWatchTimer = startWebhookWatchdog({
+          telegram: bot.telegram,
+          onForeignWebhook: (url) => {
+            void notifyAdmins(
+              `⚠️ Кто-то повесил webhook на бота:\n${url}\n\nPolling возвращён. Сразу смените токен в @BotFather.`
+            )
+          },
+        })
+      } catch (e) {
+        console.error("❌ Bot launch error:", e.message)
+        try {
+          await releaseRuntimeLock({ key: BOT_LOCK_KEY })
+        } catch {}
+        if (isTelegramConflict(e)) {
+          console.error("[telegram-security] 409 on launch — another client has getUpdates. Retrying.")
+          await reclaimPolling(bot.telegram)
+          await sleep(3000)
+          continue
+        }
+        throw e
+      }
+    }
   } catch (e) {
     console.error("❌ Bot launch error:", e.message)
     try {
       await releaseRuntimeLock({ key: BOT_LOCK_KEY })
     } catch {}
+  } finally {
+    startLoopActive = false
   }
 }
 
 export const stopBot = () => {
-  if (!isStarted) return
-  if (lockRenewTimer) {
-    clearInterval(lockRenewTimer)
-    lockRenewTimer = null
+  clearBotTimers()
+  if (!isStarted) {
+    void releaseRuntimeLock({ key: BOT_LOCK_KEY })
+    return
   }
-  bot.stop()
+  try {
+    bot.stop()
+  } catch {}
   isStarted = false
   void releaseRuntimeLock({ key: BOT_LOCK_KEY })
 }

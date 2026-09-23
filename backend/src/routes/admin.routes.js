@@ -3,8 +3,11 @@ import express from "express"
 import Service from "../models/Service.js"
 import Branch from "../models/Branch.js"
 import Booking from "../models/Booking.js"
+import { requireAdminApi } from "../middleware/adminAuth.js"
 
 const router = express.Router()
+
+router.use(requireAdminApi)
 
 // ================= SERVICES =================
 

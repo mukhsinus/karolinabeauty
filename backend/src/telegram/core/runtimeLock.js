@@ -55,6 +55,20 @@ export const renewRuntimeLock = async ({ key, ttlSec = DEFAULT_TTL_SEC }) => {
   return { ok: Boolean(res?.matchedCount || res?.n), ownerId, expiresAt }
 }
 
+export const forceAcquireRuntimeLock = async ({ key, ttlSec = DEFAULT_TTL_SEC }) => {
+  const ownerId = getOwnerId()
+  const ttlMs = Math.max(10, Number(ttlSec) || DEFAULT_TTL_SEC) * 1000
+  const expiresAt = new Date(Date.now() + ttlMs)
+
+  const doc = await RuntimeLock.findOneAndUpdate(
+    { key },
+    { $set: { ownerId, expiresAt } },
+    { upsert: true, returnDocument: "after" }
+  ).lean()
+
+  return { acquired: true, ownerId, expiresAt: doc?.expiresAt || expiresAt }
+}
+
 export const releaseRuntimeLock = async ({ key }) => {
   const ownerId = getOwnerId()
   try {

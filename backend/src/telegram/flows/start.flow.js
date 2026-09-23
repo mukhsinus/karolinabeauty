@@ -1,13 +1,12 @@
-// src/telegram/flows/start.flow.js
-
 import { setStep, resetSession } from "../core/session.js"
 import { STEPS } from "../core/constants.js"
 import { requestPhoneKeyboard } from "../keyboards/main.keyboard.js"
-
-// ================= START =================
+import { isAdmin } from "../core/guards.js"
 
 export const startFlow = async (ctx) => {
   try {
+    if (!isAdmin(ctx)) return
+
     resetSession(ctx)
 
     ctx.session.language = "ru"

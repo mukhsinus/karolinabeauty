@@ -169,15 +169,18 @@ mongoose
     process.exit(1)
   })
 
-process.on("SIGINT", async () => {
+process.on("SIGINT", shutdown)
+process.on("SIGTERM", shutdown)
+
+async function shutdown() {
   console.log("Shutting down server...")
 
   try {
-    await mongoose.connection.close()
     stopBot()
+    await mongoose.connection.close()
   } catch (err) {
     console.error("Shutdown error:", err)
   }
 
   process.exit(0)
-})
+}
