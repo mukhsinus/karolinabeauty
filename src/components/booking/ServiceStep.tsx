@@ -38,18 +38,18 @@ const ServiceStep = ({ flow }: { flow: BookingFlow }) => {
             key={group.id}
             group={group}
             action={t("booking.pick")}
-            hrefFor={(s, o) =>
-              hrefWith({ service: serviceParam(s.nameKey), level: o.level })
+            hrefFor={(s, level) =>
+              hrefWith({ service: serviceParam(s.nameKey), level })
             }
             selected={
               service && option
                 ? { serviceId: service.id, level: option.level }
                 : undefined
             }
-            onPick={(s, o) =>
+            onPick={(s, level) =>
               track("service_selected", {
                 service: serviceParam(s.nameKey),
-                level: o.level
+                level
               })
             }
             isNested

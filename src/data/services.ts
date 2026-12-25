@@ -185,6 +185,20 @@ export const serviceCategories: CategoryShell[] = [
   }
 ]
 
+/**
+ * Master levels each service is sold at today (one "master" row by default).
+ * They only hold the place while prices load, or the list would jump: what is
+ * shown in the end is always the answer of the API.
+ */
+export const EXPECTED_LEVELS: Record<string, string[]> = {
+  "services.classic_extension": ["master", "top", "premium"],
+  "services.led_extension": ["master", "top"],
+  "services.lash_lamination": ["promo", "premium"],
+  "services.lash_lamination_plus": ["promo"],
+  "services.lash_removal": ["master", "top", "premium"],
+  "services.brow_set": ["premium"]
+}
+
 /** Services offered with live free time on the home page, best sellers first. */
 export const POPULAR_SERVICES: { nameKey: string; level: string }[] = [
   { nameKey: "services.manicure_plus", level: "master" },

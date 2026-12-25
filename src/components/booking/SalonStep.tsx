@@ -62,9 +62,11 @@ const SalonStep = ({ flow }: { flow: BookingFlow }) => {
                 <span className="block text-[17px] font-semibold">
                   {branchName(branch, t)}
                 </span>
-                <span className="block text-[15px] text-muted-foreground">
+                <span className="mt-0.5 block text-[15px] leading-snug text-muted-foreground">
                   {branchAddress(branch, t)}
-                  {salon && ` · ${t(salon.landmarkKey)}`}
+                  {salon && (
+                    <span className="block">{t(salon.landmarkKey)}</span>
+                  )}
                 </span>
                 <Nearest branch={branch} flow={flow} />
               </span>

@@ -10,23 +10,24 @@ import { formatDuration, levelKey } from "@/lib/format"
 import type {
   CatalogEntry,
   CatalogGroup,
-  ServiceItem,
-  ServiceOption
+  ServiceItem
 } from "@/lib/servicesMapper"
 
-type HrefFor = (service: ServiceItem, option: ServiceOption) => string
+type HrefFor = (service: ServiceItem, level: string) => string
 
-/** The no-break space keeps the dot on the line that it ends. */
-const DOT = "\u00a0· "
+const ROW =
+  "flex min-h-[72px] items-center gap-3 rounded-2xl px-3 py-3 md:px-4"
+const ACTION =
+  "shrink-0 rounded-full border border-primary/30 px-3.5 py-2 text-[15px] font-medium leading-none text-primary"
 
 interface RowProps {
   /** Empty for a promo level: the badge says it all. */
   title?: string
-  about?: string
+  notes: Array<string | undefined>
   service: ServiceItem
-  option: ServiceOption
-  /** Level name, when the title does not tell it. */
-  level?: string
+  level: string
+  /** Not known until the API answers: the row only holds the place. */
+  price?: number
   to: string
   action: string
   isSelected: boolean
@@ -35,48 +36,80 @@ interface RowProps {
 
 const Row = ({
   title,
-  about,
+  notes,
   service,
-  option,
   level,
+  price,
   to,
   action,
   isSelected,
   onPick
 }: RowProps) => {
   const { lang } = useLanguage()
-  const isPromo = option.level === "promo" || service.isPromo
+  const isPending = price === undefined
+  const isPromo = level === "promo" || service.isPromo
+
+  const text = (
+    <span className="min-w-0 flex-1">
+      <span className="block font-medium leading-snug">
+        {title ?? (isPending && "\u00a0")}{" "}
+        {isPromo && !isPending && <PromoBadge />}
+      </span>
+      {notes.map(
+        (note) =>
+          note && (
+            <span
+              key={note}
+              className="block text-[15px] leading-snug text-muted-foreground"
+            >
+              {note}
+            </span>
+          )
+      )}
+      <span className="mt-0.5 block text-[15px] text-muted-foreground">
+        {isPending ? (
+          <span className="text-[17px]">
+            <span className="skeleton inline-block h-4 w-36 align-middle" />
+            {"\u00a0"}
+          </span>
+        ) : (
+          <>
+            <Price
+              price={price}
+              currency={service.currency}
+              isFrom={service.isFrom}
+              className="text-[17px] font-semibold text-foreground"
+            />
+            {/* the no-break space keeps the dot on the line that it ends */}
+            {`\u00a0· ${formatDuration(service.duration, lang)}`}
+          </>
+        )}
+      </span>
+    </span>
+  )
+
+  if (isPending) {
+    return (
+      <div className={ROW}>
+        {text}
+        <span className={`${ACTION} invisible`}>{action}</span>
+      </div>
+    )
+  }
 
   return (
     <Link
       to={to}
       onClick={onPick}
       aria-current={isSelected || undefined}
-      className={`group flex min-h-[72px] items-center gap-3 rounded-2xl px-3 py-3 transition-colors md:px-4 ${
+      className={`group ${ROW} transition-colors ${
         isSelected ? "lit" : "hover:bg-muted/60"
       }`}
     >
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium leading-snug">
-          {title} {isPromo && <PromoBadge />}
-        </span>
-        {about && (
-          <span className="block text-[15px] leading-snug text-muted-foreground">
-            {about}
-          </span>
-        )}
-        <span className="mt-0.5 block text-[15px] text-muted-foreground">
-          <Price
-            price={option.price}
-            currency={service.currency}
-            isFrom={service.isFrom}
-            className="text-[17px] font-semibold text-foreground"
-          />
-          {`${DOT}${formatDuration(service.duration, lang)}`}
-          {level && DOT + level}
-        </span>
-      </span>
-      <span className="shrink-0 rounded-full border border-primary/30 px-3.5 py-2 text-[15px] font-medium leading-none text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+      {text}
+      <span
+        className={`${ACTION} transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground`}
+      >
         {action}
       </span>
     </Link>
@@ -88,7 +121,7 @@ interface ServiceGroupProps {
   hrefFor: HrefFor
   action: string
   selected?: { serviceId: string; level: string }
-  onPick?: (service: ServiceItem, option: ServiceOption) => void
+  onPick?: (service: ServiceItem, level: string) => void
   /** Inside another card the group does not need a card of its own. */
   isNested?: boolean
   /** The only group of a category: takes the whole width in two columns. */
@@ -109,23 +142,32 @@ const ServiceGroup = ({
 }: ServiceGroupProps) => {
   const { t } = useLanguage()
 
-  const renderEntry = ({ key, service, options }: CatalogEntry) => {
+  const renderEntry = ({ key, service, options, expected }: CatalogEntry) => {
+    const rows: Array<{ level: string; price?: number }> =
+      options.length > 0
+        ? options
+        : (expected ?? []).map((level) => ({ level }))
+
     const name = t(service.nameKey)
-
-    if (options.length === 0) {
-      return (
-        <li key={key} className="min-h-[72px] px-3 py-3 md:px-4">
-          <span className="block font-medium leading-snug">{name}</span>
-          <span className="skeleton mt-2 block h-4 w-40" />
-        </li>
-      )
-    }
-
     const aboutKey = service.nameKey.replace(".", ".about.")
     const about = t(aboutKey) === aboutKey ? undefined : t(aboutKey)
-    const isSplitByLevel = options.length > 1
+    const isSplitByLevel = rows.length > 1
     const isTitleRepeated = service.nameKey === group.titleKey
     const isLevelObvious = group.id === "premium"
+
+    const titleOf = (level: string) => {
+      if (!isSplitByLevel) return name
+      return level === "promo" ? undefined : t(levelKey(level))
+    }
+    const notesOf = (level: string) =>
+      isSplitByLevel || isLevelObvious
+        ? []
+        : [
+            about,
+            level === "master" || level === "promo"
+              ? undefined
+              : t(levelKey(level))
+          ]
 
     return (
       <li key={key}>
@@ -139,34 +181,20 @@ const ServiceGroup = ({
             )}
           </div>
         )}
-        {options.map((option) => (
+        {rows.map(({ level, price }) => (
           <Row
-            key={option.level}
-            title={
-              !isSplitByLevel
-                ? name
-                : option.level === "promo"
-                  ? undefined
-                  : t(levelKey(option.level))
-            }
-            about={isSplitByLevel || isLevelObvious ? undefined : about}
-            level={
-              isSplitByLevel ||
-              isLevelObvious ||
-              option.level === "master" ||
-              option.level === "promo"
-                ? undefined
-                : t(levelKey(option.level))
-            }
+            key={level}
+            title={titleOf(level)}
+            notes={notesOf(level)}
             service={service}
-            option={option}
-            to={hrefFor(service, option)}
+            level={level}
+            price={price}
+            to={hrefFor(service, level)}
             action={action}
             isSelected={
-              selected?.serviceId === service.id &&
-              selected.level === option.level
+              selected?.serviceId === service.id && selected.level === level
             }
-            onPick={onPick && (() => onPick(service, option))}
+            onPick={onPick && (() => onPick(service, level))}
           />
         ))}
       </li>

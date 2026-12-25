@@ -9,21 +9,26 @@ import { track } from "@/lib/analytics"
 import { bookingHref, serviceParam } from "@/lib/bookingLink"
 import type { CatalogCategory } from "@/lib/servicesMapper"
 
-/** Id of the section that is under the reader's eyes. */
+/** Id of the last section whose heading has passed the reading line. */
 function useSectionInView(ids: string) {
   const [active, setActive] = useState(ids.split(" ")[0])
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entered = entries.find((e) => e.isIntersecting)
-        if (entered) setActive(entered.target.id)
-      },
-      { rootMargin: "-25% 0px -70% 0px" }
-    )
-    for (const id of ids.split(" ")) {
+    const sections = ids.split(" ").flatMap((id) => {
       const section = document.getElementById(id)
-      if (section) observer.observe(section)
+      return section ? [section] : []
+    })
+    const update = () => {
+      const line = window.innerHeight * 0.3
+      const passed = sections.filter(
+        (section) => section.getBoundingClientRect().top <= line
+      )
+      setActive((passed.pop() ?? sections[0]).id)
     }
+    const observer = new IntersectionObserver(update, {
+      // endless upwards, so that jumping over several sections is noticed too
+      rootMargin: "99999px 0px -70% 0px"
+    })
+    sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
   }, [ids])
   return active
@@ -53,16 +58,13 @@ const CategorySection = ({ category }: { category: CatalogCategory }) => {
             isWide={isSingle}
             hasTitle={group.titleKey !== nameKey}
             action={t("cta.book")}
-            hrefFor={(service, option) =>
-              bookingHref({
-                service: serviceParam(service.nameKey),
-                level: option.level
-              })
+            hrefFor={(service, level) =>
+              bookingHref({ service: serviceParam(service.nameKey), level })
             }
-            onPick={(service, option) =>
+            onPick={(service, level) =>
               track("service_selected", {
                 service: serviceParam(service.nameKey),
-                level: option.level
+                level
               })
             }
           />
@@ -138,9 +140,11 @@ const Services = () => {
           </div>
         )}
 
-        {catalog.map((category) => (
-          <CategorySection key={category.id} category={category} />
-        ))}
+        <div className={isFailed ? "[&_.skeleton]:invisible" : undefined}>
+          {catalog.map((category) => (
+            <CategorySection key={category.id} category={category} />
+          ))}
+        </div>
 
         {isReady && (
           <p className="mt-8 text-[15px] text-muted-foreground">

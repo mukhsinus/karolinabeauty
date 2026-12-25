@@ -75,11 +75,18 @@ async function main() {
       ssr: "src/entry-server.tsx",
       outDir: SERVER_DIR,
       emptyOutDir: true,
-      copyPublicDir: false
+      copyPublicDir: false,
+      rollupOptions: {
+        // Node 18 and 20 take a .js file inside node_modules for CommonJS
+        output: {
+          entryFileNames: "[name].mjs",
+          chunkFileNames: "[name]-[hash].mjs"
+        }
+      }
     }
   })
   const site = await import(
-    pathToFileURL(path.join(SERVER_DIR, "entry-server.js")).href
+    pathToFileURL(path.join(SERVER_DIR, "entry-server.mjs")).href
   )
   await site.prepare()
 

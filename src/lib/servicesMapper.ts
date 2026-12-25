@@ -2,9 +2,11 @@
 // Turns the flat /api/services list into the grouped catalogue the UI shows.
 
 import {
+  EXPECTED_LEVELS,
   PRICE_LEVELS,
   serviceCategories,
   type CategoryShell,
+  type GroupItem,
   type GroupShell
 } from "@/data/services"
 import type { Currency } from "@/lib/format"
@@ -45,7 +47,10 @@ export interface ServiceItem {
 export interface CatalogEntry {
   key: string
   service: ServiceItem
+  /** Empty until the API answers. */
   options: ServiceOption[]
+  /** Levels to hold the place for until then. */
+  expected?: string[]
   isAddon: boolean
 }
 
@@ -182,6 +187,11 @@ export function mapServices(dbServices: DbService[]): CatalogCategory[] {
     .filter((category) => category.groups.length > 0)
 }
 
+const expectedLevels = ({ nameKey, levels }: GroupItem): string[] => {
+  const known = EXPECTED_LEVELS[nameKey] ?? levels ?? ["master"]
+  return levels ? known.filter((level) => levels.includes(level)) : known
+}
+
 /** Names without prices: something to read before the API answers. */
 export const SHELL_CATALOG: CatalogCategory[] = serviceCategories.map(
   (shell) => ({
@@ -193,13 +203,14 @@ export const SHELL_CATALOG: CatalogCategory[] = serviceCategories.map(
       noteKey: group.noteKey,
       entries: group.items
         .filter((item) => !item.optional)
-        .map(({ nameKey, addon }) => ({
-          key: `${group.id}_${nameKey}`,
+        .map((item) => ({
+          key: `${group.id}_${item.nameKey}`,
           options: [],
-          isAddon: addon === true,
+          expected: expectedLevels(item),
+          isAddon: item.addon === true,
           service: {
-            id: nameKey,
-            nameKey,
+            id: item.nameKey,
+            nameKey: item.nameKey,
             category: shell.id,
             duration: 0,
             options: [],

@@ -54,10 +54,11 @@ const TITLES: Record<Step, { title: string; prompt: string }> = {
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect
 
+/** Taller than the screen, so nothing below jumps when the list replaces it. */
 const Skeleton = () => (
   <div className="panel space-y-3 p-5 md:p-7" aria-hidden="true">
     <div className="skeleton h-8 w-56" />
-    {Array.from({ length: 4 }, (_, i) => (
+    {Array.from({ length: 12 }, (_, i) => (
       <div key={i} className="skeleton h-16 rounded-2xl" />
     ))}
   </div>
@@ -112,9 +113,14 @@ const BookingWizard = () => {
 
   useIsomorphicLayoutEffect(() => {
     if (shownStep && previousStep.current && activeRef.current) {
-      const top = activeRef.current.getBoundingClientRect().top
+      const { top, bottom } = activeRef.current.getBoundingClientRect()
+      // from the very top, when the choices made so far fit on the screen too
+      const isAllInSight = window.scrollY + bottom <= window.innerHeight
       const header = window.matchMedia("(min-width: 768px)").matches ? 72 : 0
-      window.scrollTo(0, window.scrollY + top - header - 12)
+      window.scrollTo(
+        0,
+        isAllInSight ? 0 : window.scrollY + top - header - 12
+      )
       activeRef.current.querySelector("h2")?.focus({ preventScroll: true })
     }
     previousStep.current = shownStep

@@ -1,5 +1,6 @@
 {
-  "nav.label": "Site sections",
+  "nav.label": "Main menu",
+  "nav.quick": "Quick booking and contacts",
   "nav.services": "Services and prices",
   "nav.services_short": "Prices",
   "nav.contacts": "Salons",
@@ -137,7 +138,7 @@
   "not_found.text": "The link may be out of date. Pick a service from the price list or book right away.",
 
   "footer.title": "Pick a time that suits you",
-  "footer.navigation": "Site sections",
+  "footer.navigation": "Footer menu",
   "footer.developed": "Website by VantaLab",
 
   "seo.home.title": "Lashes, manicure and brows in Tashkent — Karolina Beauty Room",
@@ -237,6 +238,16 @@
   "services.remover_removal": "Remover removal",
   "services.top_master": "Top master",
   "services.premium_master": "Premium master",
+  "services.lash_care": "Lamination and removal",
+  "services.premium_note": "Works at the Yunusabad salon only",
+  "services.about.classic_extension": "Standard adhesive. Any volume, effect and curl",
+  "services.about.led_extension": "Next-generation nano adhesive. Any volume, effect and curl",
+  "services.about.lash_removal": "Without new extensions",
+  "services.about.brow_architecture": "Shape matched to your face",
+  "services.about.brow_coloring": "Henna or dye",
+  "services.about.brow_lamination": "Neatly styled brows",
+  "services.about.brow_muslim": "Lightening of the hairs",
+  "services.about.brow_set": "The full set costs less than separate services",
 
   "services.lash_care": "Lamination and removal",
   "services.premium_note": "Works at the Yunusabad salon only",

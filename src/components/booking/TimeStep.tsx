@@ -8,7 +8,7 @@ import { useDayAvailability, useDaysAvailability } from "@/hooks/useAvailability
 import type { BookingFlow } from "@/hooks/useBookingFlow"
 import { useLanguage } from "@/i18n/LanguageContext"
 import type { AvailabilitySlot } from "@/lib/api"
-import { dayParts, formatDate, formatDayLabel } from "@/lib/format"
+import { dayParts, formatDayLabel } from "@/lib/format"
 
 const PARTS = [
   { key: "booking.morning", has: (h: number) => h < 12 },
@@ -65,6 +65,7 @@ const TimeStep = ({ flow }: { flow: BookingFlow }) => {
         text={t("booking.time_failed")}
         onRetry={() => client.invalidateQueries({ queryKey: ["availability"] })}
         isRetrying={isFetching}
+        isNested
       />
     )
   }
@@ -93,10 +94,10 @@ const TimeStep = ({ flow }: { flow: BookingFlow }) => {
             <>
               <span className={isWeekend && !isFull ? "text-primary" : ""}>
                 {weekday}
-              </span>
+              </span>{" "}
               <span className="text-[21px] font-semibold leading-tight">
                 {number}
-              </span>
+              </span>{" "}
               <span className="text-[13px] leading-tight">
                 {isFull ? t("booking.full_short") : month.slice(0, 3)}
               </span>
@@ -108,15 +109,12 @@ const TimeStep = ({ flow }: { flow: BookingFlow }) => {
           return (
             <li key={ymd} className="shrink-0">
               {isFull && !isShown ? (
-                <span className={`${base} text-muted-foreground opacity-60`}>
-                  {cell}
-                </span>
+                <span className={`${base} text-muted-foreground`}>{cell}</span>
               ) : (
                 <Link
                   to={hrefWith({ date: ymd, time: undefined })}
                   replace
                   aria-current={isShown || undefined}
-                  aria-label={formatDate(ymd, lang)}
                   className={`${base} transition-colors ${
                     isShown ? "lit" : "bg-muted/70 hover:bg-secondary"
                   } ${isLoading ? "animate-pulse" : ""}`}

@@ -7,13 +7,23 @@ interface LoadErrorProps {
   text: string
   onRetry: () => void
   isRetrying: boolean
+  /** Inside another card it does not need a card of its own. */
+  isNested?: boolean
 }
 
 /** Never a dead end: retry, or a person who will book by hand. */
-const LoadError = ({ text, onRetry, isRetrying }: LoadErrorProps) => {
+const LoadError = ({
+  text,
+  onRetry,
+  isRetrying,
+  isNested = false
+}: LoadErrorProps) => {
   const { t } = useLanguage()
   return (
-    <div role="alert" className="panel space-y-4 p-5 md:p-7">
+    <div
+      role="alert"
+      className={`space-y-4 ${isNested ? "" : "panel p-5 md:p-7"}`}
+    >
       <p className="text-[17px]">{text}</p>
       <div className="flex flex-wrap gap-2">
         <button

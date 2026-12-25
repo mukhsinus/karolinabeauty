@@ -1,5 +1,6 @@
 {
-  "nav.label": "Разделы сайта",
+  "nav.label": "Главное меню",
+  "nav.quick": "Быстрая запись и связь",
   "nav.services": "Услуги и цены",
   "nav.services_short": "Цены",
   "nav.contacts": "Салоны",
@@ -137,7 +138,7 @@
   "not_found.text": "Возможно, ссылка устарела. Выберите услугу в прайсе или сразу запишитесь.",
 
   "footer.title": "Выберите удобное время",
-  "footer.navigation": "Разделы сайта",
+  "footer.navigation": "Меню внизу страницы",
   "footer.developed": "Разработка сайта — VantaLab",
 
   "seo.home.title": "Ресницы, маникюр и брови в Ташкенте — Karolina Beauty Room",
@@ -237,6 +238,16 @@
   "services.remover_removal": "Удаление ремувером",
   "services.top_master": "Топ мастер",
   "services.premium_master": "Премиум мастер",
+  "services.lash_care": "Ламинирование и снятие",
+  "services.premium_note": "Принимает только в салоне на Юнусабаде",
+  "services.about.classic_extension": "Обычный клей. Любой объём, эффект и изгиб",
+  "services.about.led_extension": "Нано-клей нового поколения. Любой объём, эффект и изгиб",
+  "services.about.lash_removal": "Без последующего наращивания",
+  "services.about.brow_architecture": "Подбор формы под лицо",
+  "services.about.brow_coloring": "Хна или краска",
+  "services.about.brow_lamination": "Эффект уложенных бровей",
+  "services.about.brow_muslim": "Осветление волосков",
+  "services.about.brow_set": "Полный комплекс — выгоднее, чем по отдельности",
 
   "services.lash_care": "Ламинирование и снятие",
   "services.premium_note": "Принимает только в салоне на Юнусабаде",

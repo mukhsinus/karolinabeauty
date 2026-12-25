@@ -30,7 +30,8 @@ const MobileBar = () => {
   if (pathname.startsWith("/booking")) return null
 
   return (
-    <div
+    <section
+      aria-label={t("nav.quick")}
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-safe backdrop-blur transition-[transform,visibility] duration-200 md:hidden ${
         heroCtaInView ? "invisible translate-y-full" : ""
       }`}
@@ -54,7 +55,7 @@ const MobileBar = () => {
           <Phone size={21} aria-hidden="true" />
         </ContactLink>
       </div>
-    </div>
+    </section>
   )
 }
 

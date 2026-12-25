@@ -34,7 +34,8 @@ const GLOW = Array.from({ length: STEPS }, (_, i) => {
 })
 
 const Mirror = ({ alt }: { alt: string }) => (
-  <div className="relative pb-[66.66%]">
+  // flatter in a short window, or the "Book" button drops below the fold
+  <div className="relative pb-[66.66%] [@media(max-width:1023px)_and_(max-height:640px)]:pb-[min(50%,56vh)]">
     <svg
       viewBox="0 0 100 100"
       preserveAspectRatio="none"

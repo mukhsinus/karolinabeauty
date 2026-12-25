@@ -1,5 +1,6 @@
 {
-  "nav.label": "Sayt bo‘limlari",
+  "nav.label": "Asosiy menyu",
+  "nav.quick": "Tez yozilish va aloqa",
   "nav.services": "Xizmatlar va narxlar",
   "nav.services_short": "Narxlar",
   "nav.contacts": "Salonlar",
@@ -137,7 +138,7 @@
   "not_found.text": "Havola eskirgan bo‘lishi mumkin. Narxlar ro‘yxatidan xizmat tanlang yoki darhol yoziling.",
 
   "footer.title": "Qulay vaqtni tanlang",
-  "footer.navigation": "Sayt bo‘limlari",
+  "footer.navigation": "Sahifa pastidagi menyu",
   "footer.developed": "Sayt ishlab chiqaruvchisi — VantaLab",
 
   "seo.home.title": "Toshkentda kiprik, manikyur va qosh — Karolina Beauty Room",
@@ -237,6 +238,16 @@
   "services.remover_removal": "Remover bilan olib tashlash",
   "services.top_master": "Top usta",
   "services.premium_master": "Premium usta",
+  "services.lash_care": "Laminatsiya va olib tashlash",
+  "services.premium_note": "Faqat Yunusoboddagi salonda qabul qiladi",
+  "services.about.classic_extension": "Oddiy kley. Har qanday hajm, effekt va egilish",
+  "services.about.led_extension": "Yangi avlod nano-kley. Har qanday hajm, effekt va egilish",
+  "services.about.lash_removal": "Qayta uzaytirishsiz",
+  "services.about.brow_architecture": "Yuz shakliga moslash",
+  "services.about.brow_coloring": "Xna yoki bo‘yoq",
+  "services.about.brow_lamination": "Tartibli qosh effekti",
+  "services.about.brow_muslim": "Tuklarni ochartirish",
+  "services.about.brow_set": "To‘liq kompleks — alohida xizmatlardan foydaliroq",
 
   "services.lash_care": "Laminatsiya va olib tashlash",
   "services.premium_note": "Faqat Yunusoboddagi salonda qabul qiladi",
