@@ -66,7 +66,6 @@ export const createBooking = async (payload) => {
     serviceId,
     serviceName,
     serviceLevel,
-    price,
     date,
     time,
     name,
@@ -134,7 +133,7 @@ export const createBooking = async (payload) => {
 
   assertServiceAllowsTime(service, time);
 
-  // цена
+  // цена — только из каталога: число из запроса может быть любым
 
   const levelPrice = findPriceForLevel(service, serviceLevel);
 
@@ -142,12 +141,7 @@ export const createBooking = async (payload) => {
     throw new Error("Service level is not available for this service");
   }
 
-  const resolvedPrice =
-    typeof price === "number" && !Number.isNaN(price)
-      ? price
-      : levelPrice.price;
-
-  if (typeof resolvedPrice !== "number") {
+  if (typeof levelPrice.price !== "number") {
     throw new Error("Service price is not defined");
   }
 
@@ -175,7 +169,7 @@ export const createBooking = async (payload) => {
 
           serviceDuration: service.duration,
 
-          price: resolvedPrice,
+          price: levelPrice.price,
 
           date,
           time,
