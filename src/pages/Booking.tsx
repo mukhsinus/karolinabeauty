@@ -1,22 +1,10 @@
 // src/pages/Booking.tsx
-import Navbar from "@/components/Navbar";
-import BookingSection from "@/components/booking/BookingSection";
-import Footer from "@/components/Footer";
+import BookingWizard from "@/components/booking/BookingWizard"
 
-const Booking = () => {
-  return (
-    <div className="min-h-screen bg-background flex flex-col">
+const Booking = () => (
+  <div className="plaster-top pb-12 md:pb-24">
+    <BookingWizard />
+  </div>
+)
 
-      <Navbar />
-
-      <main className="flex-1">
-        <BookingSection />
-      </main>
-
-      <Footer />
-
-    </div>
-  );
-};
-
-export default Booking;
+export default Booking

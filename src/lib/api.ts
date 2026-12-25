@@ -1,31 +1,73 @@
 // src/lib/api.ts
 
+import type { Branch } from "@/data/salons"
+import type { DbService } from "@/lib/servicesMapper"
+
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:4000/api"
+
+const READ_TIMEOUT_MS = 20_000
+// The backend answers only after it has notified the admins in Telegram.
+const WRITE_TIMEOUT_MS = 40_000
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string
+  ) {
+    super(message)
+    this.name = "ApiError"
+  }
+}
+
+/**
+ * fetch + JSON with a time limit. Rejects with ApiError when the server has
+ * answered with an error, and with a native error when there was no answer.
+ */
+async function request<T>(
+  path: string,
+  { timeout = READ_TIMEOUT_MS, ...init }: RequestInit & { timeout?: number } = {}
+): Promise<T> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeout)
+
+  try {
+    const res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      signal: controller.signal
+    })
+    const body = await res.json().catch(() => null)
+    if (!res.ok || body === null) {
+      throw new ApiError(
+        body?.message || `HTTP ${res.status}`,
+        res.status,
+        body?.code
+      )
+    }
+    return body as T
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function requestList<T>(path: string): Promise<T[]> {
+  const body = await request<unknown>(path)
+  if (!Array.isArray(body)) throw new ApiError("Unexpected response", 200)
+  return body as T[]
+}
 
 /*
 GET services
 */
 
-export const fetchServices = async () => {
-  const res = await fetch(`${API_URL}/services`)
-  if (!res.ok) {
-    throw new Error("Failed to load services")
-  }
-  return res.json()
-}
+export const fetchServices = () => requestList<DbService>("/services")
 
 /*
 GET branches
 */
 
-export const fetchBranches = async () => {
-  const res = await fetch(`${API_URL}/branches`)
-  if (!res.ok) {
-    throw new Error("Failed to load branches")
-  }
-  return res.json()
-}
+export const fetchBranches = () => requestList<Branch>("/branches")
 
 export type AvailabilitySlot = {
   time: string
@@ -51,19 +93,12 @@ export const fetchAvailability = async (
     branchId,
     serviceId,
     serviceLevel,
-    date,
+    date
   })
-
-  const res = await fetch(
-    `${API_URL}/availability?${params.toString()}`
+  const json = await request<{ data?: AvailabilityPayload }>(
+    `/availability?${params.toString()}`
   )
-
-  if (!res.ok) {
-    throw new Error("Failed to load availability")
-  }
-
-  const json = await res.json()
-  const data = json?.data
+  const data = json.data
 
   if (data?.type === "manual") {
     return { type: "manual" }
@@ -80,7 +115,7 @@ export const fetchAvailability = async (
 POST booking
 */
 
-export const createBooking = async (data: {
+export interface BookingPayload {
   branchId: string
   serviceId: string
   serviceName: string
@@ -91,27 +126,12 @@ export const createBooking = async (data: {
   time: string
   name: string
   phone: string
-}) => {
-
-  const res = await fetch(`${API_URL}/bookings`, {
-    method: "POST",
-
-    headers: {
-      "Content-Type": "application/json",
-    },
-
-    body: JSON.stringify(data),
-  })
-
-  const json = await res.json()
-
-  if (!res.ok) {
-    const error = new Error(json.message || "Booking failed") as Error & {
-      code?: string
-    }
-    if (json.code) error.code = json.code
-    throw error
-  }
-
-  return json
 }
+
+export const createBooking = (data: BookingPayload) =>
+  request<{ success: boolean }>("/bookings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+    timeout: WRITE_TIMEOUT_MS
+  })
