@@ -1,18 +1,46 @@
 // src/pages/Contacts.tsx
-import Navbar from "@/components/Navbar";
-import ContactsSection from "@/components/ContactsSection";
-import Footer from "@/components/Footer";
-
+import { Instagram, Mail } from "lucide-react"
+import SalonList from "@/components/salons/SalonList"
+import { EMAIL, INSTAGRAM } from "@/data/salons"
+import { useLanguage } from "@/i18n/LanguageContext"
+import { track } from "@/lib/analytics"
 
 const Contacts = () => {
+  const { t } = useLanguage()
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <ContactsSection />
+    <div className="plaster-top pb-16 md:pb-24">
+      <div className="page pt-6 md:pt-12">
+        <h1 className="text-[clamp(2.2rem,1.5rem+2.8vw,3.6rem)]">
+          {t("contacts.title")}
+        </h1>
+        <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-muted-foreground">
+          {t("contacts.lead")}
+        </p>
 
-      <Footer />
+        <h2 className="sr-only">{t("home.salons")}</h2>
+        <div className="mt-6 md:mt-10">
+          <SalonList />
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-2 md:mt-8">
+          <a
+            href={INSTAGRAM.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => track("instagram_click")}
+            className="btn btn-sm btn-quiet"
+          >
+            <Instagram size={18} aria-hidden="true" />
+            {INSTAGRAM.handle}
+          </a>
+          <a href={`mailto:${EMAIL}`} className="btn btn-sm btn-quiet">
+            <Mail size={18} aria-hidden="true" />
+            {EMAIL}
+          </a>
+        </div>
+      </div>
     </div>
-  );
-};
+  )
+}
 
-export default Contacts;
+export default Contacts

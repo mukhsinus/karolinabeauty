@@ -1,13 +1,16 @@
 // src/lib/queryClient.ts
 import { QueryClient } from "@tanstack/react-query"
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 10, // 10 сек данные считаются свежими
-      refetchInterval: 5000, // автообновление каждые 5 сек
-      refetchOnWindowFocus: true,
-      retry: 2
+// Prices and addresses change a few times a month, so the catalogue is not
+// polled. Free time is refreshed by useAvailability, and only while it is shown.
+export const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 5 * 60_000,
+        gcTime: 30 * 60_000,
+        refetchOnWindowFocus: true,
+        retry: 2
+      }
     }
-  }
-})
+  })

@@ -2,63 +2,66 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <title>Karolina Beauty — Маникюр, ресницы, брови | Онлайн запись</title>
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
     <meta
-      name="description"
-      content="Karolina Beauty — студия красоты. Маникюр, ресницы, брови и депиляция. Онлайн запись за 30 секунд. Профессиональный уход и идеальный результат."
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
 
-    <meta
-      name="keywords"
-      content="маникюр, ресницы, брови, депиляция, салон красоты, студия красоты, lash, nails, beauty salon, онлайн запись, beauty studio"
-    />
+    <!--head-->
+    <!-- The build puts title, description and link previews here: src/seo.ts -->
+    <title>Karolina Beauty Room</title>
+    <!--/head-->
 
-    <meta name="author" content="Karolina Beauty" />
+    <script>
+      // Runs before the first paint: opens the client's language and hides
+      // a page that the host has served for some other address.
+      ;(function (html, url) {
+        var prefix = (/^\/(uz|en)(?=\/|$)/.exec(url.pathname) || [])[1]
+        var lang = prefix
+        if (!prefix) {
+          try {
+            lang = localStorage.getItem("lang")
+          } catch (e) {}
+          if (!lang && /^uz/i.test(navigator.language)) lang = "uz"
+        }
+        var path = prefix ? url.pathname.slice(3) : url.pathname
+        path = path.replace(/\/+$/, "") || "/"
 
-    <meta name="robots" content="index, follow" />
+        var isMoving = !prefix && (lang === "uz" || lang === "en")
+        if (isMoving) {
+          url.replace(
+            "/" + lang + (path === "/" ? "" : path) + url.search + url.hash
+          )
+        }
+        var page = html.getAttribute("data-page")
+        if (isMoving || (page && page !== (prefix || "ru") + ":" + path)) {
+          html.className = "is-foreign-html"
+        }
+      })(document.documentElement, location)
+    </script>
+    <style>
+      .is-foreign-html #root {
+        visibility: hidden;
+      }
+    </style>
 
-    <link rel="canonical" href="https://karolinabeauty.uz/" />
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Karolina Beauty — студия красоты" />
-    <meta
-      property="og:description"
-      content="Маникюр, ресницы, брови и депиляция. Онлайн запись за 30 секунд."
-    />
-    <meta property="og:image" content="https://karolinabeauty.uz/preview.webp" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:url" content="https://karolinabeauty.uz/" />
-    <meta property="og:site_name" content="Karolina Beauty" />
-    <meta property="og:locale" content="ru_RU" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Karolina Beauty — студия красоты" />
-    <meta
-      name="twitter:description"
-      content="Маникюр, ресницы, брови и депиляция. Онлайн запись."
-    />
-    <meta name="twitter:image" content="https://karolinabeauty.uz/preview.webp" />
-
-    <link rel="alternate" hreflang="ru" href="https://karolinabeauty.uz/" />
-    <link rel="alternate" hreflang="uz" href="https://karolinabeauty.uz/" />
-    <link rel="alternate" hreflang="en" href="https://karolinabeauty.uz/" />
-    <link rel="alternate" hreflang="x-default" href="https://karolinabeauty.uz/" />
-
-    <meta name="theme-color" content="#f5d6dc" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="theme-color" content="#ebded6" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app--></div>
+    <noscript>
+      <p style="padding: 24px; text-align: center">
+        Онлайн-запись работает с включённым JavaScript. Запишем и по телефону:
+        <a href="tel:+998909120026">+998 90 912 00 26</a>,
+        <a href="tel:+998949130026">+998 94 913 00 26</a>
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

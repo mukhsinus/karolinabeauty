@@ -2,14 +2,21 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { fetchServices } from "@/lib/api"
-import { mapServices } from "@/lib/servicesMapper"
+import { mapServices, SHELL_CATALOG } from "@/lib/servicesMapper"
 
+/** Until prices arrive the catalogue is the static list of names. */
 export const useServices = () => {
-  return useQuery({
+  const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ["services"],
-    queryFn: async () => {
-      const dbServices = await fetchServices()
-      return mapServices(dbServices)
-    }
+    queryFn: fetchServices,
+    select: mapServices
   })
+
+  return {
+    catalog: data ?? SHELL_CATALOG,
+    isReady: Boolean(data),
+    isFailed: isError && !data,
+    isRetrying: isFetching,
+    refetch
+  }
 }

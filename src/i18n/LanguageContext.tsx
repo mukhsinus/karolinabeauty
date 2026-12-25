@@ -1,40 +1,34 @@
 // src/i18n/LanguageContext.tsx
-import React, { createContext, useContext, useState, useCallback, ReactNode } from "react";
-import translations, { Lang } from "./translations";
+import { createContext, useContext, useMemo, type ReactNode } from "react"
+import { translate, type Lang, type Translate } from "./translations"
 
 interface LanguageContextType {
-  lang: Lang;
-  setLang: (lang: Lang) => void;
-  t: (key: string) => string;
+  lang: Lang
+  t: Translate
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
-export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [lang, setLangState] = useState<Lang>(() => {
-    const saved = localStorage.getItem("lang") as Lang;
-    return saved && ["ru", "uz", "en"].includes(saved) ? saved : "ru";
-  });
+interface LanguageProviderProps {
+  lang: Lang
+  children: ReactNode
+}
 
-  const setLang = useCallback((newLang: Lang) => {
-    setLangState(newLang);
-    localStorage.setItem("lang", newLang);
-  }, []);
-
-  const t = useCallback(
-    (key: string) => translations[lang][key] || key,
+/** The language comes from the address and never changes on an open page. */
+export const LanguageProvider = ({ lang, children }: LanguageProviderProps) => {
+  const value = useMemo<LanguageContextType>(
+    () => ({ lang, t: (key, vars) => translate(lang, key, vars) }),
     [lang]
-  );
-
+  )
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
-  );
-};
+  )
+}
 
 export const useLanguage = () => {
-  const context = useContext(LanguageContext);
-  if (!context) throw new Error("useLanguage must be used within LanguageProvider");
-  return context;
-};
+  const context = useContext(LanguageContext)
+  if (!context) throw new Error("useLanguage must be used within LanguageProvider")
+  return context
+}
