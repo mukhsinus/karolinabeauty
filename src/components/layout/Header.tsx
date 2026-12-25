@@ -14,8 +14,8 @@ const Header = () => {
   const { t } = useLanguage()
 
   return (
-    <header className="z-40 bg-plaster md:sticky md:top-0">
-      <div className="page flex h-16 items-center gap-1 md:h-[72px] md:gap-3">
+    <header className="z-40 bg-plaster pinned:sticky pinned:top-0">
+      <div className="page flex h-16 items-center gap-1 md:h-[4.5rem] md:gap-3">
         <Logo />
 
         <nav
@@ -27,7 +27,7 @@ const Header = () => {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `inline-flex min-h-11 items-center rounded-full px-2.5 text-[15px] font-medium transition-colors hover:bg-white/60 md:px-4 ${
+                `inline-flex min-h-11 items-center rounded-full px-2.5 text-note font-medium transition-colors hover:bg-white/60 md:px-4 ${
                   isActive ? "text-primary" : ""
                 }`
               }

@@ -22,7 +22,9 @@ import {
   type ServiceOption
 } from "@/lib/servicesMapper"
 
-const SLOTS_SHOWN = 4
+const SLOTS_SHOWN = 8
+/** The second row of times: only where the panel is wide enough to hold it. */
+const wideOnly = (i: number) => (i < 4 ? "" : "hidden xl:block")
 
 interface Offer {
   nameKey: string
@@ -55,7 +57,7 @@ const SalonTimes = ({ place, offer }: { place: SalonPlace; offer: Offer }) => {
           {salon ? t(salon.nameKey) : branch && branchName(branch, t)}
         </h3>
         {data && (
-          <span className="shrink-0 text-[15px] text-muted-foreground">
+          <span className="shrink-0 text-note text-muted-foreground">
             {formatDayLabel(data.date, lang, t)}
           </span>
         )}
@@ -64,13 +66,13 @@ const SalonTimes = ({ place, offer }: { place: SalonPlace; offer: Offer }) => {
       {isPending ? (
         <div className="grid grid-cols-4 gap-2" aria-hidden="true">
           {Array.from({ length: SLOTS_SHOWN }, (_, i) => (
-            <div key={i} className="skeleton h-12 rounded-2xl" />
+            <div key={i} className={`skeleton h-12 rounded-2xl ${wideOnly(i)}`} />
           ))}
         </div>
       ) : data ? (
         <ul className="grid grid-cols-4 gap-2">
-          {data.slots.slice(0, SLOTS_SHOWN).map(({ time }) => (
-            <li key={time}>
+          {data.slots.slice(0, SLOTS_SHOWN).map(({ time }, i) => (
+            <li key={time} className={wideOnly(i)}>
               <Link
                 to={bookingHref({ ...choice, date: data.date, time })}
                 onClick={() =>
@@ -86,7 +88,7 @@ const SalonTimes = ({ place, offer }: { place: SalonPlace; offer: Offer }) => {
       ) : (
         <Link
           to={bookingHref(choice || {})}
-          className="slot w-full px-4 text-[15px] font-medium"
+          className="slot w-full px-4 text-note font-medium"
         >
           {t(isError ? "nearest.choose" : "nearest.week_full")}
         </Link>
@@ -112,26 +114,36 @@ const NearestTime = () => {
 
   const isFailed = services.isFailed || branches.isFailed
 
+  const title = (
+    <h2
+      id="nearest-title"
+      className="text-[1.625rem] md:text-[2.125rem] xl:col-span-2 xl:col-start-1 xl:row-start-1"
+    >
+      {t("nearest.title")}
+    </h2>
+  )
+
   return (
     <section aria-labelledby="nearest-title" className="page mt-9 md:mt-14">
-      <div className="panel p-5 md:p-8">
-        <h2 id="nearest-title" className="text-[26px] md:text-[34px]">
-          {t("nearest.title")}
-        </h2>
+      {isFailed ? (
+        <div className="panel space-y-4 p-5 md:p-8">
+          {title}
+          <p className="text-muted-foreground">{t("nearest.failed")}</p>
+          <ContactLink channel="telegram" className="btn btn-sm btn-quiet">
+            {t("cta.telegram")}
+          </ContactLink>
+        </div>
+      ) : (
+        // One column on a phone. On a laptop the service and both salons stand
+        // side by side, so that the times are in sight without scrolling.
+        <div className="panel p-5 md:p-8 xl:grid xl:grid-cols-[26.5rem_1fr] xl:gap-x-10 xl:gap-y-5">
+          {title}
 
-        {isFailed ? (
-          <div className="mt-3 space-y-4">
-            <p className="text-muted-foreground">{t("nearest.failed")}</p>
-            <ContactLink channel="telegram" className="btn btn-sm btn-quiet">
-              {t("cta.telegram")}
-            </ContactLink>
-          </div>
-        ) : (
-          <>
+          <div className="min-w-0">
             <div
               role="group"
               aria-label={t("nearest.pick_service")}
-              className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:-mx-8 md:px-8"
+              className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0 xl:mt-0"
             >
               {offers.map(({ nameKey }) => (
                 <button
@@ -162,26 +174,26 @@ const NearestTime = () => {
                 <span className="skeleton h-5 w-44" />
               )}
             </p>
+          </div>
 
-            <div className="mt-4 grid gap-x-10 gap-y-5 md:grid-cols-2">
-              {branches.places.map((place) => (
-                <SalonTimes key={place.key} place={place} offer={offer} />
-              ))}
-            </div>
+          <div className="mt-4 grid gap-x-10 gap-y-5 md:grid-cols-2 xl:mt-0">
+            {branches.places.map((place) => (
+              <SalonTimes key={place.key} place={place} offer={offer} />
+            ))}
+          </div>
 
-            <Link
-              to={bookingHref({
-                service: serviceParam(offer.nameKey),
-                level: offer.option?.level
-              })}
-              className="link mt-5 inline-flex min-h-11 items-center gap-1"
-            >
-              {t("nearest.other")}
-              <ChevronRight size={18} aria-hidden="true" />
-            </Link>
-          </>
-        )}
-      </div>
+          <Link
+            to={bookingHref({
+              service: serviceParam(offer.nameKey),
+              level: offer.option?.level
+            })}
+            className="link mt-5 inline-flex min-h-11 items-center gap-1 xl:col-start-2 xl:row-start-1 xl:mt-0 xl:self-end xl:justify-self-end"
+          >
+            {t("nearest.other")}
+            <ChevronRight size="1.125rem" aria-hidden="true" />
+          </Link>
+        </div>
+      )}
     </section>
   )
 }

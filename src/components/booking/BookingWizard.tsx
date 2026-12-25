@@ -113,14 +113,11 @@ const BookingWizard = () => {
 
   useIsomorphicLayoutEffect(() => {
     if (shownStep && previousStep.current && activeRef.current) {
-      const { top, bottom } = activeRef.current.getBoundingClientRect()
+      const { bottom } = activeRef.current.getBoundingClientRect()
       // from the very top, when the choices made so far fit on the screen too
       const isAllInSight = window.scrollY + bottom <= window.innerHeight
-      const header = window.matchMedia("(min-width: 768px)").matches ? 72 : 0
-      window.scrollTo(
-        0,
-        isAllInSight ? 0 : window.scrollY + top - header - 12
-      )
+      if (isAllInSight) window.scrollTo(0, 0)
+      else activeRef.current.scrollIntoView()
       activeRef.current.querySelector("h2")?.focus({ preventScroll: true })
     }
     previousStep.current = shownStep
@@ -208,7 +205,7 @@ const BookingWizard = () => {
     return (
       <>
         <span className="font-medium">{branchName(b, t)}</span>
-        <span className="block text-[15px] text-muted-foreground">
+        <span className="block text-note text-muted-foreground">
           {flow.isSalonFixed
             ? t("booking.premium_salon")
             : landmarkKey
@@ -223,7 +220,7 @@ const BookingWizard = () => {
     service: service && option && (
       <>
         <span className="font-medium">{t(service.nameKey)}</span>
-        <span className="block text-[15px] text-muted-foreground">
+        <span className="block text-note text-muted-foreground">
           <Price
             price={option.price}
             currency={service.currency}
@@ -265,8 +262,8 @@ const BookingWizard = () => {
   }
 
   return (
-    <div className="page grid items-start gap-x-8 pt-5 md:pt-10 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <h1 className="mb-4 text-[30px] md:mb-7 md:text-[46px] lg:col-span-2">
+    <div className="page grid items-start gap-x-8 pt-5 md:pt-10 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
+      <h1 className="mb-4 text-[1.875rem] md:mb-7 md:text-[2.875rem] lg:col-span-2">
         {t("booking.title")}
       </h1>
 
@@ -311,7 +308,7 @@ const BookingWizard = () => {
         )}
       </div>
 
-      <aside className="mt-6 lg:sticky lg:top-[84px] lg:mt-0">
+      <aside className="mt-6 lg:sticky lg:top-[calc(var(--header)+1rem)] lg:mt-0">
         <div className="rounded-3xl border border-foreground/10 p-5 md:p-6">
           {option && service && (
             <p className="mb-5 hidden items-baseline justify-between gap-3 border-b border-foreground/10 pb-5 lg:flex">
@@ -320,14 +317,14 @@ const BookingWizard = () => {
                 price={option.price}
                 currency={service.currency}
                 isFrom={service.isFrom}
-                className="font-display text-[30px]"
+                className="font-display text-[1.875rem]"
               />
             </p>
           )}
-          <h2 className="font-body text-[17px] font-semibold">
+          <h2 className="font-body text-lead font-semibold">
             {t("help.title")}
           </h2>
-          <p className="mb-4 mt-1 text-[15px] leading-relaxed text-muted-foreground">
+          <p className="mb-4 mt-1 text-note leading-relaxed text-muted-foreground">
             {t("help.text")}
           </p>
           <SalonHelp flow={flow} />

@@ -27,19 +27,19 @@ const SalonHelp = ({ flow }: { flow: BookingFlow }) => {
 
   const telegram = (
     <>
-      <Send size={18} aria-hidden="true" />
+      <Send size="1.125rem" aria-hidden="true" />
       Telegram
     </>
   )
   const phone = (
     <>
-      <Phone size={18} aria-hidden="true" />
+      <Phone size="1.125rem" aria-hidden="true" />
       {t("cta.call")}
     </>
   )
 
   return (
-    <div className="grid max-w-[360px] grid-cols-2 gap-2">
+    <div className="grid max-w-[22.5rem] grid-cols-2 gap-2">
       {salon ? (
         <>
           <a

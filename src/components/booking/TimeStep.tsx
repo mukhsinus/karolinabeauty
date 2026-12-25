@@ -16,6 +16,9 @@ const PARTS = [
   { key: "booking.evening", has: (h: number) => h >= 17 }
 ]
 
+const SLOT_GRID =
+  "grid grid-cols-4 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]"
+
 /** Regular hours first; early and late VIP time in a group of its own. */
 function groupSlots(slots: AvailabilitySlot[]) {
   const regular = slots.filter((s) => !s.isVip)
@@ -95,16 +98,16 @@ const TimeStep = ({ flow }: { flow: BookingFlow }) => {
               <span className={isWeekend && !isFull ? "text-primary" : ""}>
                 {weekday}
               </span>{" "}
-              <span className="text-[21px] font-semibold leading-tight">
+              <span className="text-[1.3125rem] font-semibold leading-tight">
                 {number}
               </span>{" "}
-              <span className="text-[13px] leading-tight">
+              <span className="text-[0.8125rem] leading-tight">
                 {isFull ? t("booking.full_short") : month.slice(0, 3)}
               </span>
             </>
           )
           const base =
-            "flex h-[84px] w-[62px] flex-col items-center justify-center rounded-2xl text-sm lg:w-auto"
+            "flex h-[5.25rem] w-[3.875rem] flex-col items-center justify-center rounded-2xl text-sm lg:w-auto"
 
           return (
             <li key={ymd} className="shrink-0">
@@ -131,7 +134,7 @@ const TimeStep = ({ flow }: { flow: BookingFlow }) => {
         <div className="mt-5" role="status">
           <span className="sr-only">{t("booking.loading_slots")}</span>
           <div className="skeleton h-6 w-40" />
-          <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+          <div className={`mt-3 ${SLOT_GRID}`}>
             {Array.from({ length: 12 }, (_, i) => (
               <div key={i} className="skeleton h-12 rounded-2xl" />
             ))}
@@ -141,29 +144,31 @@ const TimeStep = ({ flow }: { flow: BookingFlow }) => {
 
       {day && !day.isLoading && day.slots.length > 0 && (
         <div className="mt-5" aria-live="polite">
-          <p className="text-[17px] font-semibold first-letter:uppercase">
+          <p className="text-lead font-semibold first-letter:uppercase">
             {formatDayLabel(day.date, lang, t)}
           </p>
-          {groupSlots(day.slots).map((group) => (
-            <div key={group.key} className="mt-3.5">
-              <h3 className="font-body text-[15px] font-normal text-muted-foreground">
-                {t(group.key)}
-              </h3>
-              <ul className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
-                {group.slots.map((slot) => (
-                  <li key={slot.time}>
-                    <Link
-                      to={hrefWith({ date: day.date, time: slot.time })}
-                      aria-current={slot.time === time || undefined}
-                      className={`slot w-full ${slot.time === time ? "lit" : ""}`}
-                    >
-                      {slot.time}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="mt-3.5 grid gap-x-10 gap-y-3.5 xl:grid-cols-2">
+            {groupSlots(day.slots).map((group) => (
+              <div key={group.key}>
+                <h3 className="font-body text-note font-normal text-muted-foreground">
+                  {t(group.key)}
+                </h3>
+                <ul className={`mt-2 ${SLOT_GRID}`}>
+                  {group.slots.map((slot) => (
+                    <li key={slot.time}>
+                      <Link
+                        to={hrefWith({ date: day.date, time: slot.time })}
+                        aria-current={slot.time === time || undefined}
+                        className={`slot w-full ${slot.time === time ? "lit" : ""}`}
+                      >
+                        {slot.time}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

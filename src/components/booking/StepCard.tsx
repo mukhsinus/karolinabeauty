@@ -37,7 +37,7 @@ const StepCard = forwardRef<HTMLLIElement, StepCardProps>(
         >
           <span
             aria-hidden="true"
-            className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold ${
+            className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full text-note font-semibold ${
               isActive
                 ? "bg-primary text-primary-foreground"
                 : isDone
@@ -45,7 +45,7 @@ const StepCard = forwardRef<HTMLLIElement, StepCardProps>(
                   : "border border-foreground/25 text-muted-foreground"
             }`}
           >
-            {isDone ? <Check size={18} strokeWidth={2.5} /> : number}
+            {isDone ? <Check size="1.125rem" strokeWidth={2.5} /> : number}
           </span>
 
           <div className="min-w-0 flex-1">
@@ -53,7 +53,7 @@ const StepCard = forwardRef<HTMLLIElement, StepCardProps>(
               tabIndex={-1}
               className={
                 isActive
-                  ? "text-[25px] outline-none md:text-[30px]"
+                  ? "text-[1.5625rem] outline-none md:text-[1.875rem]"
                   : isDone
                     ? "font-body text-sm font-normal text-muted-foreground outline-none"
                     : "font-body text-base font-medium text-muted-foreground outline-none"
@@ -68,7 +68,7 @@ const StepCard = forwardRef<HTMLLIElement, StepCardProps>(
             <Link
               to={editTo}
               aria-label={`${t("common.change")}: ${title}`}
-              className="link inline-flex min-h-11 shrink-0 items-center text-[15px]"
+              className="link inline-flex min-h-11 shrink-0 items-center text-note"
             >
               {t("common.change")}
             </Link>

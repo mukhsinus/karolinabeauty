@@ -24,6 +24,8 @@ export interface GroupShell {
 export interface CategoryShell {
   id: string
   nameKey: string
+  /** How many columns its cards fill evenly on a wide screen. */
+  columns?: number
   groups: GroupShell[]
 }
 
@@ -45,6 +47,7 @@ export const serviceCategories: CategoryShell[] = [
   {
     id: "lashes",
     nameKey: "services.lashes",
+    columns: 3,
     groups: [
       {
         id: "classic",
@@ -82,6 +85,7 @@ export const serviceCategories: CategoryShell[] = [
   {
     id: "nails",
     nameKey: "services.nails",
+    columns: 3,
     groups: [
       {
         id: "mani_pedi",
@@ -137,6 +141,7 @@ export const serviceCategories: CategoryShell[] = [
   {
     id: "hair",
     nameKey: "services.hair",
+    columns: 2,
     groups: [
       {
         id: "hair_natural",

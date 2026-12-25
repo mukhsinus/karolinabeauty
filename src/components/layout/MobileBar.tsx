@@ -43,16 +43,16 @@ const MobileBar = () => {
         <ContactLink
           channel="telegram"
           aria-label={t("cta.telegram")}
-          className="btn btn-quiet size-[52px] shrink-0 px-0"
+          className="btn btn-quiet size-[3.25rem] shrink-0 px-0"
         >
-          <Send size={21} aria-hidden="true" />
+          <Send size="1.3125rem" aria-hidden="true" />
         </ContactLink>
         <ContactLink
           channel="phone"
           aria-label={t("cta.call")}
-          className="btn btn-quiet size-[52px] shrink-0 px-0"
+          className="btn btn-quiet size-[3.25rem] shrink-0 px-0"
         >
-          <Phone size={21} aria-hidden="true" />
+          <Phone size="1.3125rem" aria-hidden="true" />
         </ContactLink>
       </div>
     </section>

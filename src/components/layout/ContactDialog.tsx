@@ -60,7 +60,7 @@ export const ContactProvider = ({ children }: { children: ReactNode }) => {
               aria-label={t("common.close")}
               className="-mr-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-muted"
             >
-              <X size={22} aria-hidden="true" />
+              <X size="1.375rem" aria-hidden="true" />
             </button>
           </div>
 
@@ -86,14 +86,14 @@ export const ContactProvider = ({ children }: { children: ReactNode }) => {
                       <span className="block font-semibold">
                         {t(salon.nameKey)}
                       </span>
-                      <span className="block text-[15px] text-muted-foreground">
+                      <span className="block text-note text-muted-foreground">
                         {channel === "telegram"
                           ? `@${salon.telegram}`
                           : salon.phoneLabel}
                       </span>
                     </span>
                     <ChevronRight
-                      size={20}
+                      size="1.25rem"
                       className="text-primary"
                       aria-hidden="true"
                     />

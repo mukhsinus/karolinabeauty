@@ -28,9 +28,9 @@ function switchTo(lang: Lang) {
 const LanguageSelect = () => {
   const { lang, t } = useLanguage()
   return (
-    <span className="relative inline-flex min-h-11 items-center gap-0.5 rounded-full px-2 text-[15px] font-medium focus-within:outline focus-within:outline-2 focus-within:outline-ring hover:bg-white/60">
+    <span className="relative inline-flex min-h-11 items-center gap-0.5 rounded-full px-2 text-note font-medium focus-within:outline focus-within:outline-2 focus-within:outline-ring hover:bg-white/60">
       <span aria-hidden="true">{lang.toUpperCase()}</span>
-      <ChevronDown size={16} aria-hidden="true" />
+      <ChevronDown size="1rem" aria-hidden="true" />
       <select
         value={lang}
         onChange={(e) => switchTo(e.target.value as Lang)}

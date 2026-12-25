@@ -1,4 +1,5 @@
 // src/components/booking/ServiceStep.tsx
+import type { CSSProperties } from "react"
 import { Link } from "react-router-dom"
 import ServiceGroup from "@/components/catalog/ServiceGroup"
 import type { BookingFlow } from "@/hooks/useBookingFlow"
@@ -32,7 +33,10 @@ const ServiceStep = ({ flow }: { flow: BookingFlow }) => {
         ))}
       </ul>
 
-      <div className="mt-2 divide-y divide-border">
+      <div
+        className="card-columns mt-2 divide-y divide-border md:gap-10 md:divide-y-0"
+        style={{ "--columns": category.columns } as CSSProperties}
+      >
         {category.groups.map((group) => (
           <ServiceGroup
             key={group.id}

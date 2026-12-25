@@ -52,27 +52,28 @@ const Ticket = ({ booking }: { booking: LastBooking }) => {
   const icsHref = `data:text/calendar;charset=utf-8,${encodeURIComponent(buildIcs(event))}`
 
   return (
-    <div className="page max-w-[620px] pt-8 md:pt-14">
-      <div className="text-center">
-        <span className="lit light-up mx-auto inline-flex size-[68px] items-center justify-center rounded-full text-primary">
-          <Check size={34} strokeWidth={2.4} aria-hidden="true" />
+    // the ticket stands beside the rest on a laptop, in the middle on a phone
+    <div className="page pt-8 text-center md:pt-14 lg:grid lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_auto_1fr] lg:gap-x-16 lg:text-left">
+      <div className="lg:pt-6">
+        <span className="lit light-up inline-flex size-[4.25rem] items-center justify-center rounded-full text-primary">
+          <Check size="2.125rem" strokeWidth={2.4} aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-[34px] md:text-[46px]">
+        <h1 className="mt-5 text-[2.125rem] md:text-[2.875rem]">
           {t(booking.isRepeat ? "success.repeat_title" : "success.title")}
         </h1>
-        <p className="mx-auto mt-2 max-w-[38ch] text-[17px] text-muted-foreground">
+        <p className="mx-auto mt-2 max-w-[38ch] text-lead text-muted-foreground lg:mx-0">
           {t(booking.isRepeat ? "success.repeat_text" : "success.text")}
         </p>
       </div>
 
-      <div className="panel mt-6 p-5 md:p-8">
-        <p className="font-display text-[27px] leading-tight first-letter:uppercase md:text-[34px]">
+      <div className="panel mt-6 p-5 text-left md:p-8 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mt-0">
+        <p className="font-display text-[1.6875rem] leading-tight first-letter:uppercase md:text-[2.125rem]">
           {when}
         </p>
         <dl className="mt-4">
           <Line label={t("booking.service")}>
             <span className="font-medium">{service}</span>
-            <span className="block text-[15px] text-muted-foreground">
+            <span className="block text-note text-muted-foreground">
               <Price
                 price={booking.price}
                 currency={booking.currency}
@@ -83,15 +84,15 @@ const Ticket = ({ booking }: { booking: LastBooking }) => {
           </Line>
           <Line label={t("booking.branch")}>
             <span className="font-medium">{branchName(branch, t)}</span>
-            <span className="block text-[15px] text-muted-foreground">
+            <span className="block text-note text-muted-foreground">
               {address}
             </span>
             {salon && (
               <>
-                <span className="block text-[15px] text-muted-foreground">
+                <span className="block text-note text-muted-foreground">
                   {t(salon.landmarkKey)}
                 </span>
-                <span className="text-[15px]">
+                <span className="text-note">
                   {t("salon.route")}:{" "}
                   <a
                     href={yandexRouteUrl(salon)}
@@ -124,7 +125,7 @@ const Ticket = ({ booking }: { booking: LastBooking }) => {
             aria-label={`${t("success.calendar")}: Google`}
             className="btn btn-sm btn-quiet px-3"
           >
-            <CalendarPlus size={18} aria-hidden="true" />
+            <CalendarPlus size="1.125rem" aria-hidden="true" />
             Google
           </a>
           <a
@@ -133,18 +134,18 @@ const Ticket = ({ booking }: { booking: LastBooking }) => {
             aria-label={`${t("success.calendar")}: ${t("success.other_calendar")}`}
             className="btn btn-sm btn-quiet px-3"
           >
-            <CalendarPlus size={18} aria-hidden="true" />
+            <CalendarPlus size="1.125rem" aria-hidden="true" />
             {t("success.other_calendar")}
           </a>
         </div>
       </div>
 
       {salon && (
-        <div className="mt-6 text-center">
-          <p className="mx-auto max-w-[44ch] text-muted-foreground">
+        <div className="mt-6 lg:mt-8">
+          <p className="mx-auto max-w-[44ch] text-muted-foreground lg:mx-0">
             {t("success.change_plans")}
           </p>
-          <div className="mx-auto mt-3 grid max-w-[360px] grid-cols-2 gap-2">
+          <div className="mx-auto mt-3 grid max-w-[22.5rem] grid-cols-2 gap-2 lg:mx-0">
             <a
               href={telegramUrl(
                 salon,
@@ -154,7 +155,7 @@ const Ticket = ({ booking }: { booking: LastBooking }) => {
               onClick={() => track("telegram_click", { salon: salon.slug })}
               className="btn btn-sm btn-quiet px-3"
             >
-              <Send size={18} aria-hidden="true" />
+              <Send size="1.125rem" aria-hidden="true" />
               Telegram
             </a>
             <a
@@ -162,14 +163,14 @@ const Ticket = ({ booking }: { booking: LastBooking }) => {
               onClick={() => track("phone_click", { salon: salon.slug })}
               className="btn btn-sm btn-quiet px-3"
             >
-              <Phone size={18} aria-hidden="true" />
+              <Phone size="1.125rem" aria-hidden="true" />
               {t("cta.call")}
             </a>
           </div>
         </div>
       )}
 
-      <div className="mt-8 text-center">
+      <div className="mt-8">
         <Link
           to={bookingHref({ branch: branchParam(branch) })}
           className="btn btn-primary"

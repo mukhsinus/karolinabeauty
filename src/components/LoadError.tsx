@@ -24,7 +24,7 @@ const LoadError = ({
       role="alert"
       className={`space-y-4 ${isNested ? "" : "panel p-5 md:p-7"}`}
     >
-      <p className="text-[17px]">{text}</p>
+      <p className="text-lead">{text}</p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -33,7 +33,7 @@ const LoadError = ({
           className="btn btn-sm btn-primary disabled:opacity-70"
         >
           <RefreshCw
-            size={18}
+            size="1.125rem"
             className={isRetrying ? "animate-spin" : ""}
             aria-hidden="true"
           />

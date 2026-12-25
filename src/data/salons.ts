@@ -118,5 +118,5 @@ export const yandexRouteUrl = ({ coords }: Salon) =>
 export const googleRouteUrl = ({ coords }: Salon) =>
   `https://www.google.com/maps/dir/?api=1&destination=${coords.lat},${coords.lng}`
 
-export const staticMapUrl = ({ coords }: Salon) =>
-  `https://static-maps.yandex.ru/1.x/?ll=${coords.lng},${coords.lat}&z=16&size=650,300&l=map&pt=${coords.lng},${coords.lat},pm2rdl`
+export const staticMapUrl = ({ coords }: Salon, size: string) =>
+  `https://static-maps.yandex.ru/1.x/?ll=${coords.lng},${coords.lat}&z=16&size=${size}&l=map&pt=${coords.lng},${coords.lat},pm2rdl`

@@ -64,6 +64,7 @@ export interface CatalogGroup {
 export interface CatalogCategory {
   id: string
   nameKey: string
+  columns: number
   groups: CatalogGroup[]
 }
 
@@ -156,10 +157,12 @@ function buildCategory(
     })
   }
 
+  const filled = groups.filter((g) => g.entries.length > 0)
   return {
     id: shell.id,
     nameKey: shell.nameKey,
-    groups: groups.filter((g) => g.entries.length > 0)
+    columns: Math.min(shell.columns ?? 1, filled.length),
+    groups: filled
   }
 }
 
@@ -197,6 +200,7 @@ export const SHELL_CATALOG: CatalogCategory[] = serviceCategories.map(
   (shell) => ({
     id: shell.id,
     nameKey: shell.nameKey,
+    columns: shell.columns ?? 1,
     groups: shell.groups.map((group) => ({
       id: group.id,
       titleKey: group.titleKey,

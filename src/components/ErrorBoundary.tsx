@@ -18,7 +18,7 @@ class ErrorBoundary extends Component<
     return (
       <div className="plaster-top page flex min-h-screen flex-col justify-center gap-5 py-16">
         <h1 className="text-4xl">Karolina Beauty Room</h1>
-        <p className="max-w-[44ch] text-[17px]">
+        <p className="max-w-[44ch] text-lead">
           Страница не открылась. Обновите её или запишитесь по телефону — Sahifa
           ochilmadi, yangilang yoki qo‘ng‘iroq qiling.
         </p>

@@ -1,5 +1,6 @@
 // tailwind.config.ts
 import type { Config } from "tailwindcss"
+import plugin from "tailwindcss/plugin"
 import animate from "tailwindcss-animate"
 
 const config: Config = {
@@ -23,9 +24,22 @@ const config: Config = {
     },
 
     extend: {
+      screens: {
+        // The header may stay in sight: it does not take half of the screen.
+        pinned: { raw: "(min-width: 768px) and (min-height: 481px)" },
+        // A phone turned on its side: wide enough, but very low.
+        sideways: { raw: "(min-width: 540px) and (max-height: 480px)" }
+      },
+
       fontFamily: {
         display: ["El Messiri", "El Messiri Fallback", "Georgia", "serif"],
         body: ["Golos Text", "Golos Fallback", "system-ui", "sans-serif"]
+      },
+
+      // Next to "sm" and "base"; 15 and 17 px on a phone.
+      fontSize: {
+        note: "0.9375rem",
+        lead: "1.0625rem"
       },
 
       // Taken from the salon itself: plaster, rose walls, warm neon.
@@ -102,7 +116,13 @@ const config: Config = {
     }
   },
 
-  plugins: [animate]
+  plugins: [
+    animate,
+    plugin(({ addVariant }) => {
+      // The card itself is wide, whatever the screen; needs .card-slot around it.
+      addVariant("wide", "@container (min-width: 34rem)")
+    })
+  ]
 }
 
 export default config

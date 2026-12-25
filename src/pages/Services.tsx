@@ -1,5 +1,5 @@
 // src/pages/Services.tsx
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
 import ServiceGroup from "@/components/catalog/ServiceGroup"
 import LoadError from "@/components/LoadError"
@@ -36,8 +36,7 @@ function useSectionInView(ids: string) {
 
 const CategorySection = ({ category }: { category: CatalogCategory }) => {
   const { t } = useLanguage()
-  const { id, nameKey, groups } = category
-  const isSingle = groups.length === 1
+  const { id, nameKey, columns, groups } = category
 
   return (
     <section
@@ -45,17 +44,17 @@ const CategorySection = ({ category }: { category: CatalogCategory }) => {
       aria-labelledby={`${id}-title`}
       className="scroll-mt-12 pt-8 md:pt-12"
     >
-      <h2 id={`${id}-title`} className="mb-4 text-[30px] md:mb-6 md:text-[42px]">
+      <h2 id={`${id}-title`} className="mb-4 text-[1.875rem] md:mb-6 md:text-[2.625rem]">
         {t(nameKey)}
       </h2>
       <div
-        className={isSingle ? "" : "gap-5 space-y-4 md:columns-2 md:space-y-5"}
+        className="card-columns space-y-4 md:space-y-5"
+        style={{ "--columns": columns } as CSSProperties}
       >
         {groups.map((group) => (
           <ServiceGroup
             key={group.id}
             group={group}
-            isWide={isSingle}
             hasTitle={group.titleKey !== nameKey}
             action={t("cta.book")}
             hrefFor={(service, level) =>
@@ -99,7 +98,7 @@ const Services = () => {
           <h1 className="text-[clamp(2.2rem,1.5rem+2.8vw,3.6rem)]">
             {t("prices.title")}
           </h1>
-          <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-[70ch] text-lead leading-relaxed text-muted-foreground">
             {t("prices.lead")}
           </p>
         </div>
@@ -107,7 +106,7 @@ const Services = () => {
 
       <nav
         aria-label={t("prices.categories")}
-        className="sticky top-0 z-30 bg-background/95 backdrop-blur md:top-[72px]"
+        className="sticky top-[var(--header)] z-30 bg-background/95 backdrop-blur"
       >
         <ul
           ref={chips}
@@ -147,7 +146,7 @@ const Services = () => {
         </div>
 
         {isReady && (
-          <p className="mt-8 text-[15px] text-muted-foreground">
+          <p className="mt-8 text-note text-muted-foreground">
             {t("prices.level_note")}
           </p>
         )}

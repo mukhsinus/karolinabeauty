@@ -10,7 +10,7 @@ const NotFound = () => {
         <h1 className="text-[clamp(2.2rem,1.5rem+2.8vw,3.6rem)]">
           {t("not_found.title")}
         </h1>
-        <p className="mt-3 max-w-[44ch] text-[17px] text-muted-foreground">
+        <p className="mt-3 max-w-[44ch] text-lead text-muted-foreground">
           {t("not_found.text")}
         </p>
         <div className="mt-7 flex flex-wrap gap-2.5">

@@ -14,20 +14,20 @@ const Footer = () => {
   return (
     <footer className="bg-foreground text-[#fbeee6]">
       <div
-        className={`page grid gap-10 py-12 sm:grid-cols-2 md:py-16 ${
+        className={`page grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-3 md:py-16 ${
           isBooking
             ? "lg:grid-cols-[1fr_1fr_0.8fr]"
             : "lg:grid-cols-[1.5fr_1fr_1fr_0.8fr]"
         }`}
       >
         {!isBooking && (
-          <div className="sm:col-span-2 lg:col-span-1">
-            <p className="max-w-[12ch] font-display text-[32px] leading-[1.12] md:text-[40px]">
+          <div className="sm:col-span-2 md:col-span-3 md:flex md:items-center md:justify-between lg:col-span-1 lg:block">
+            <p className="max-w-[12ch] font-display text-[2rem] leading-[1.12] md:max-w-none md:text-[2.5rem] lg:max-w-[12ch]">
               {t("footer.title")}
             </p>
             <Link
               to="/booking"
-              className="btn mt-6 bg-[#fbeee6] text-foreground hover:bg-white"
+              className="btn mt-6 bg-[#fbeee6] text-foreground hover:bg-white md:mt-0 lg:mt-6"
             >
               {t("cta.book")}
             </Link>
@@ -39,7 +39,7 @@ const Footer = () => {
             <h2 className="font-body text-base font-semibold">
               {t(salon.nameKey)}
             </h2>
-            <p className="mt-1 text-[15px] text-[#e2c6ba]">
+            <p className="mt-1 text-note text-[#e2c6ba]">
               {t(salon.landmarkKey)}
             </p>
             <a

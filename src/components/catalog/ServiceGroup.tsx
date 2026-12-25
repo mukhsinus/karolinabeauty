@@ -16,9 +16,9 @@ import type {
 type HrefFor = (service: ServiceItem, level: string) => string
 
 const ROW =
-  "flex min-h-[72px] items-center gap-3 rounded-2xl px-3 py-3 md:px-4"
+  "flex min-h-[4.5rem] items-center gap-3 rounded-2xl px-3 py-3 md:px-4"
 const ACTION =
-  "shrink-0 rounded-full border border-primary/30 px-3.5 py-2 text-[15px] font-medium leading-none text-primary"
+  "shrink-0 rounded-full border border-primary/30 px-3.5 py-2 text-note font-medium leading-none text-primary"
 
 interface RowProps {
   /** Empty for a promo level: the badge says it all. */
@@ -51,7 +51,7 @@ const Row = ({
 
   const text = (
     <span className="min-w-0 flex-1">
-      <span className="block font-medium leading-snug">
+      <span className="block text-balance font-medium leading-snug">
         {title ?? (isPending && "\u00a0")}{" "}
         {isPromo && !isPending && <PromoBadge />}
       </span>
@@ -60,15 +60,15 @@ const Row = ({
           note && (
             <span
               key={note}
-              className="block text-[15px] leading-snug text-muted-foreground"
+              className="block text-note leading-snug text-muted-foreground"
             >
               {note}
             </span>
           )
       )}
-      <span className="mt-0.5 block text-[15px] text-muted-foreground">
+      <span className="mt-0.5 block text-note text-muted-foreground">
         {isPending ? (
-          <span className="text-[17px]">
+          <span className="text-lead">
             <span className="skeleton inline-block h-4 w-36 align-middle" />
             {"\u00a0"}
           </span>
@@ -78,7 +78,7 @@ const Row = ({
               price={price}
               currency={service.currency}
               isFrom={service.isFrom}
-              className="text-[17px] font-semibold text-foreground"
+              className="text-lead font-semibold text-foreground"
             />
             {/* the no-break space keeps the dot on the line that it ends */}
             {`\u00a0· ${formatDuration(service.duration, lang)}`}
@@ -124,8 +124,6 @@ interface ServiceGroupProps {
   onPick?: (service: ServiceItem, level: string) => void
   /** Inside another card the group does not need a card of its own. */
   isNested?: boolean
-  /** The only group of a category: takes the whole width in two columns. */
-  isWide?: boolean
   /** False when the heading above already says the same. */
   hasTitle?: boolean
 }
@@ -137,7 +135,6 @@ const ServiceGroup = ({
   selected,
   onPick,
   isNested = false,
-  isWide = false,
   hasTitle = true
 }: ServiceGroupProps) => {
   const { t } = useLanguage()
@@ -175,7 +172,7 @@ const ServiceGroup = ({
           <div className={`px-3 md:px-4 ${isTitleRepeated ? "" : "pt-3"}`}>
             {!isTitleRepeated && <p className="font-semibold">{name}</p>}
             {about && (
-              <p className="text-[15px] leading-snug text-muted-foreground">
+              <p className="text-note leading-snug text-muted-foreground">
                 {about}
               </p>
             )}
@@ -205,27 +202,23 @@ const ServiceGroup = ({
     <section
       className={
         isNested
-          ? "-mx-3 py-4 md:-mx-4"
+          ? "-mx-3 break-inside-avoid py-4 md:-mx-4"
           : `panel break-inside-avoid px-2 pb-2 md:px-3 md:pb-3 ${
               hasTitle ? "pt-5" : "pt-2 md:pt-3"
             }`
       }
     >
       {hasTitle && (
-        <h3 className="px-3 text-[22px] md:px-4 md:text-2xl">
+        <h3 className="px-3 text-[1.375rem] md:px-4 md:text-2xl">
           {t(group.titleKey)}
         </h3>
       )}
       {group.noteKey && (
-        <p className="mt-1 px-3 text-[15px] text-muted-foreground md:px-4">
+        <p className="mt-1 px-3 text-note text-muted-foreground md:px-4">
           {t(group.noteKey)}
         </p>
       )}
-      <ul
-        className={`${hasTitle ? "mt-2" : ""} ${
-          isWide ? "md:grid md:grid-cols-2 md:gap-x-5" : ""
-        }`}
-      >
+      <ul className={`row-columns ${hasTitle ? "mt-2" : ""}`}>
         {group.entries.map(renderEntry)}
       </ul>
     </section>

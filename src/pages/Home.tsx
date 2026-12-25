@@ -15,7 +15,7 @@ const Home = () => {
       <Categories />
       <Works />
       <section aria-labelledby="salons-title" className="page mt-16 md:mt-24">
-        <h2 id="salons-title" className="mb-5 text-[32px] md:mb-8 md:text-[46px]">
+        <h2 id="salons-title" className="mb-5 text-[2rem] md:mb-8 md:text-[2.875rem]">
           {t("home.salons")}
         </h2>
         <SalonList />

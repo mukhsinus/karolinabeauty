@@ -27,7 +27,7 @@ const Nearest = ({ branch, flow }: { branch: Branch; flow: BookingFlow }) => {
   if (!option || isError) return null
   if (isPending) return <span className="skeleton mt-2 block h-5 w-48" />
   return (
-    <span className="mt-1.5 block text-[15px] font-medium text-primary">
+    <span className="mt-1.5 block text-note font-medium text-primary">
       {data
         ? t("booking.nearest", {
             day: formatDayLabel(data.date, lang, t),
@@ -42,7 +42,7 @@ const SalonStep = ({ flow }: { flow: BookingFlow }) => {
   const { t } = useLanguage()
 
   return (
-    <ul className="space-y-3">
+    <ul className="grid gap-3 xl:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
       {flow.salons.map((branch) => {
         const salon = salonOfBranch(branch)
         const isSelected = branch._id === flow.branch?._id
@@ -54,15 +54,15 @@ const SalonStep = ({ flow }: { flow: BookingFlow }) => {
                 track("salon_selected", { salon: branchParam(branch) })
               }
               aria-current={isSelected || undefined}
-              className={`flex items-center gap-3 rounded-2xl p-4 transition-colors ${
+              className={`flex h-full items-center gap-3 rounded-2xl p-4 transition-colors ${
                 isSelected ? "lit" : "bg-background hover:bg-secondary/70"
               }`}
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[17px] font-semibold">
+                <span className="block text-lead font-semibold">
                   {branchName(branch, t)}
                 </span>
-                <span className="mt-0.5 block text-[15px] leading-snug text-muted-foreground">
+                <span className="mt-0.5 block text-note leading-snug text-muted-foreground">
                   {branchAddress(branch, t)}
                   {salon && (
                     <span className="block">{t(salon.landmarkKey)}</span>
@@ -71,7 +71,7 @@ const SalonStep = ({ flow }: { flow: BookingFlow }) => {
                 <Nearest branch={branch} flow={flow} />
               </span>
               <ChevronRight
-                size={22}
+                size="1.375rem"
                 className="shrink-0 text-primary"
                 aria-hidden="true"
               />

@@ -22,7 +22,7 @@ const isNameValid = (name: string) => name.trim().length >= 2
 
 // ym-disable-keys: Yandex.Metrica must not record names and phones
 const FIELD =
-  "ym-disable-keys mt-1.5 block h-[54px] w-full rounded-2xl border border-input bg-white px-4 text-[17px] outline-none transition-shadow focus:border-primary focus:shadow-[0_0_0_3px_hsl(var(--glow))] aria-[invalid=true]:border-destructive"
+  "ym-disable-keys mt-1.5 block h-[3.375rem] w-full rounded-2xl border border-input bg-white px-4 text-lead outline-none transition-shadow focus:border-primary focus:shadow-[0_0_0_3px_hsl(var(--glow))] aria-[invalid=true]:border-destructive"
 
 const ContactStep = ({
   flow,
@@ -76,7 +76,7 @@ const ContactStep = ({
             className={FIELD}
           />
           {nameError && (
-            <p id="client-name-error" className="mt-1.5 text-[15px] text-destructive">
+            <p id="client-name-error" className="mt-1.5 text-note text-destructive">
               {t("booking.name_error")}
             </p>
           )}
@@ -99,11 +99,11 @@ const ContactStep = ({
             className={`${FIELD} tabular-nums placeholder:text-muted-foreground/70`}
           />
           {phoneError ? (
-            <p id="client-phone-error" className="mt-1.5 text-[15px] text-destructive">
+            <p id="client-phone-error" className="mt-1.5 text-note text-destructive">
               {t("booking.phone_error")}
             </p>
           ) : (
-            <p id="client-phone-hint" className="mt-1.5 text-[15px] text-muted-foreground">
+            <p id="client-phone-hint" className="mt-1.5 text-note text-muted-foreground">
               {t("booking.phone_hint")}
             </p>
           )}
@@ -125,31 +125,33 @@ const ContactStep = ({
               price={option.price}
               currency={service.currency}
               isFrom={service.isFrom}
-              className="font-display text-[26px]"
+              className="font-display text-[1.625rem]"
             />
           </p>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn btn-primary mt-3 w-full px-4 disabled:cursor-wait lg:mt-6"
-          >
-            {isSubmitting ? (
-              <>
-                <LoaderCircle
-                  size={20}
-                  className="animate-spin"
-                  aria-hidden="true"
-                />
-                {t("booking.submitting")}
-              </>
-            ) : (
-              t("booking.submit", { date: formatDayMonth(date, lang), time })
-            )}
-          </button>
-          <p className="mt-3 text-center text-[15px] text-muted-foreground">
-            {t("booking.no_prepayment")}
-          </p>
+          <div className="mt-3 lg:mt-6 xl:grid xl:grid-cols-2 xl:items-center xl:gap-4">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="btn btn-primary w-full px-4 disabled:cursor-wait"
+            >
+              {isSubmitting ? (
+                <>
+                  <LoaderCircle
+                    size="1.25rem"
+                    className="animate-spin"
+                    aria-hidden="true"
+                  />
+                  {t("booking.submitting")}
+                </>
+              ) : (
+                t("booking.submit", { date: formatDayMonth(date, lang), time })
+              )}
+            </button>
+            <p className="mt-3 text-center text-note text-muted-foreground xl:mt-0 xl:text-left">
+              {t("booking.no_prepayment")}
+            </p>
+          </div>
         </>
       )}
     </form>

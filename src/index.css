@@ -90,20 +90,25 @@
 
     --radius: 1rem;
 
-    /* Page margin; wider on a phone turned sideways, next to the camera. */
-    --gutter: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    /* How much of the screen the header takes while the page is scrolled. */
+    --header: 0px;
+
+    /* Page margin: the same share of every screen, so the content is as wide as
+       the device allows. A phone turned sideways also has a camera to clear. */
+    --gutter: max(
+      1rem,
+      3.2vw,
+      env(safe-area-inset-left),
+      env(safe-area-inset-right)
+    );
 
     --shadow-card: 0 1px 2px hsl(340 42% 14% / 0.05),
       0 18px 40px -24px hsl(340 42% 14% / 0.28);
   }
 
-  @screen sm {
+  @screen pinned {
     :root {
-      --gutter: max(
-        1.5rem,
-        env(safe-area-inset-left),
-        env(safe-area-inset-right)
-      );
+      --header: 4.5rem;
     }
   }
 
@@ -112,14 +117,11 @@
   }
 
   html {
+    /* From 1280 px on, type, buttons and gaps grow with the screen too: 17 px on
+       a 1440 px laptop, 19 px at 1920, 22 px at 2560. Hence sizes in rem. */
+    font-size: clamp(100%, 60% + 0.5vw, 200%);
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 1rem;
-  }
-
-  @screen md {
-    html {
-      scroll-padding-top: 5.5rem; /* the header is sticky here */
-    }
+    scroll-padding-top: calc(var(--header) + 1rem);
   }
 
   body {
@@ -162,24 +164,29 @@
 
 @layer components {
   .page {
-    @apply mx-auto w-full max-w-[1200px];
+    @apply w-full;
     padding-inline: var(--gutter);
+  }
+
+  /* A card inside may ask how wide it is: the "wide:" classes. */
+  .card-slot {
+    container-type: inline-size;
   }
 
   /* Every page starts on the plaster wall and brightens on the way down. */
   .plaster-top {
     background: linear-gradient(
       hsl(var(--plaster)),
-      hsl(var(--background)) 560px
+      hsl(var(--background)) 35rem
     );
   }
 
   .btn {
-    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-7 text-center font-semibold leading-tight transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98];
+    @apply inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full px-7 text-center font-semibold leading-tight transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98];
   }
 
   .btn-sm {
-    @apply min-h-11 px-5 text-[15px];
+    @apply min-h-11 px-5 text-note;
   }
 
   .btn-primary {
@@ -201,12 +208,31 @@
   }
 
   .chip {
-    @apply inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-secondary/70 px-4 text-[15px] font-medium transition-colors hover:bg-secondary;
+    @apply inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-secondary/70 px-4 text-note font-medium transition-colors hover:bg-secondary;
   }
 
   .chip[aria-current="true"],
   .chip[aria-pressed="true"] {
     @apply bg-foreground text-background;
+  }
+
+  /* Cards of a category stand side by side: as many columns as there is room
+     for, up to the number that they fill without a gap. */
+  @screen md {
+    .card-columns {
+      columns: var(--columns) 21rem;
+      column-gap: 1.25rem;
+    }
+  }
+
+  /* So do the rows of a wide card; three columns at most. */
+  .row-columns {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, max(21rem, 30%)), 1fr)
+    );
+    column-gap: 1.25rem;
   }
 
   /* A chosen thing lights up like the mirror in the salon. */
@@ -217,7 +243,7 @@
   }
 
   .slot {
-    @apply inline-flex min-h-12 items-center justify-center rounded-2xl bg-muted/70 text-[17px] font-semibold tabular-nums transition-[background-color,box-shadow] duration-150 hover:bg-secondary;
+    @apply inline-flex min-h-12 items-center justify-center rounded-2xl bg-muted/70 text-lead font-semibold tabular-nums transition-[background-color,box-shadow] duration-150 hover:bg-secondary;
   }
 
   .skeleton {

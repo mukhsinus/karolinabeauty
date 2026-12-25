@@ -7,7 +7,7 @@ const SalonList = () => {
   return (
     <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
       {places.map((place) => (
-        <li key={place.key}>
+        <li key={place.key} className="card-slot">
           <SalonCard place={place} />
         </li>
       ))}

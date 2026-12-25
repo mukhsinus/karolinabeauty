@@ -98,6 +98,7 @@ describe("BookingWizard", () => {
     vi.useFakeTimers({ toFake: ["Date"], now: NOW })
     window.scrollTo = vi.fn() as typeof window.scrollTo
     Element.prototype.scrollTo = vi.fn() as typeof Element.prototype.scrollTo
+    Element.prototype.scrollIntoView = vi.fn()
     await loadDictionary("ru")
   })
 

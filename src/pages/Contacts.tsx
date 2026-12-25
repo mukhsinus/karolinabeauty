@@ -13,7 +13,7 @@ const Contacts = () => {
         <h1 className="text-[clamp(2.2rem,1.5rem+2.8vw,3.6rem)]">
           {t("contacts.title")}
         </h1>
-        <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-[90ch] text-lead leading-relaxed text-muted-foreground">
           {t("contacts.lead")}
         </p>
 
@@ -30,11 +30,11 @@ const Contacts = () => {
             onClick={() => track("instagram_click")}
             className="btn btn-sm btn-quiet"
           >
-            <Instagram size={18} aria-hidden="true" />
+            <Instagram size="1.125rem" aria-hidden="true" />
             {INSTAGRAM.handle}
           </a>
           <a href={`mailto:${EMAIL}`} className="btn btn-sm btn-quiet">
-            <Mail size={18} aria-hidden="true" />
+            <Mail size="1.125rem" aria-hidden="true" />
             {EMAIL}
           </a>
         </div>
